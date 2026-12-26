@@ -1,21 +1,10 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from sqlalchemy import create_engine
 import sqlite3
 
-@st.cache_data
-def load_data(query):
-    conn = sqlite3.connect("auth_cloud.db")
-    df = pd.read_sql_query(query, conn)
-    conn.close()
-    return df
-
-
-# Page Config
 st.set_page_config(page_title="UIDAI Auth Analytics", page_icon="🛡️", layout="wide")
 
-# Custom CSS for clean metric cards
 st.markdown("""
     <style>
     div[data-testid="stMetric"] {
@@ -26,7 +15,6 @@ st.markdown("""
     }
     </style>
 """, unsafe_allow_html=True)
-import sqlite3
 
 @st.cache_data
 def load_data(query):
@@ -34,14 +22,6 @@ def load_data(query):
     df = pd.read_sql_query(query, conn)
     conn.close()
     return df
-
-
-# Database Connection (Replace YOUR_MYSQL_PASSWORD before running)
-engine = create_engine('mysql+mysqlconnector://root:2s3k4m5s@localhost:3306/uidai_warehouse')
-
-@st.cache_data
-def load_data(query):
-    return pd.read_sql(query, engine)
 
 # --- Sidebar Filters ---
 st.sidebar.header("🔍 Filter Controls")
@@ -56,7 +36,7 @@ state_filter = "', '".join(selected_states)
 
 # --- Header ---
 st.title("🛡️ UIDAI Identity Authentication & Anomaly Monitor")
-st.caption("Real-time ETL Warehouse Analytics • 1M+ Processed Biometric & Demographic Logs")
+st.caption("Cloud ETL Warehouse Analytics • Processed Biometric & Demographic Logs")
 
 # --- Top KPI Cards ---
 kpi_df = load_data(f"""
@@ -144,16 +124,16 @@ st.plotly_chart(fig_line, use_container_width=True)
 st.subheader("🚨 Top 10 High-Risk Devices (Potential Hardware Fault / Spoofing)")
 anomaly_df = load_data(f"""
     SELECT 
-        device_id AS `Device ID`,
-        state_name AS `State`,
-        COUNT(*) AS `Total Requests`,
-        SUM(CASE WHEN status = 'Failure' THEN 1 ELSE 0 END) AS `Failed Requests`,
-        ROUND(100.0 * SUM(CASE WHEN status = 'Failure' THEN 1 ELSE 0 END) / COUNT(*), 2) AS `Failure Rate (%)`
+        device_id AS "Device ID",
+        state_name AS "State",
+        COUNT(*) AS "Total Requests",
+        SUM(CASE WHEN status = 'Failure' THEN 1 ELSE 0 END) AS "Failed Requests",
+        ROUND(100.0 * SUM(CASE WHEN status = 'Failure' THEN 1 ELSE 0 END) / COUNT(*), 2) AS "Failure Rate (%)"
     FROM fact_auth_logs
     WHERE device_id != 'UNKNOWN_DEVICE' AND state_name IN ('{state_filter}')
     GROUP BY device_id, state_name
-    HAVING COUNT(*) > 50
-    ORDER BY `Failure Rate (%)` DESC
+    HAVING COUNT(*) > 5
+    ORDER BY "Failure Rate (%)" DESC
     LIMIT 10
 """)
 
