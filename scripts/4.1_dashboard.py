@@ -26,6 +26,15 @@ st.markdown("""
     }
     </style>
 """, unsafe_allow_html=True)
+import sqlite3
+
+@st.cache_data
+def load_data(query):
+    conn = sqlite3.connect("auth_cloud.db")
+    df = pd.read_sql_query(query, conn)
+    conn.close()
+    return df
+
 
 # Database Connection (Replace YOUR_MYSQL_PASSWORD before running)
 engine = create_engine('mysql+mysqlconnector://root:2s3k4m5s@localhost:3306/uidai_warehouse')
