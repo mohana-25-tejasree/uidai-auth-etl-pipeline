@@ -2,6 +2,15 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 from sqlalchemy import create_engine
+import sqlite3
+
+@st.cache_data
+def load_data(query):
+    conn = sqlite3.connect("auth_cloud.db")
+    df = pd.read_sql_query(query, conn)
+    conn.close()
+    return df
+
 
 # Page Config
 st.set_page_config(page_title="UIDAI Auth Analytics", page_icon="🛡️", layout="wide")

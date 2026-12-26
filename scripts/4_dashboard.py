@@ -1,6 +1,15 @@
 import streamlit as st
 import pandas as pd
 from sqlalchemy import create_engine
+import sqlite3
+
+@st.cache_data
+def load_data(query):
+    conn = sqlite3.connect("auth_cloud.db")
+    df = pd.read_sql_query(query, conn)
+    conn.close()
+    return df
+
 
 st.set_page_config(page_title="UIDAI Auth Analytics", layout="wide")
 st.title("UIDAI Identity Authentication & Anomaly Dashboard")
